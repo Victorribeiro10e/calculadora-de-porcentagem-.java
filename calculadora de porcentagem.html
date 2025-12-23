@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Porcentagem</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #2575fc;
+            outline: none;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .calculate-btn {
+            background-color: #2575fc;
+            color: white;
+        }
+        
+        .calculate-btn:hover {
+            background-color: #1a67e8;
+            transform: translateY(-2px);
+        }
+        
+        .clear-btn {
+            background-color: #f1f1f1;
+            color: #333;
+        }
+        
+        .clear-btn:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #2575fc;
+            display: none;
+        }
+        
+        .result h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .result-label {
+            color: #666;
+        }
+        
+        .result-value {
+            font-weight: 600;
+            color: #2575fc;
+        }
+        
+        .final-value {
+            color: #2ecc71;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            input, button {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 Calculadora de Porcentagem</h1>
+        
+        <div class="input-group">
+            <label for="valorProduto">Valor do Produto (R$)</label>
+            <input type="number" id="valorProduto" placeholder="Ex: 100.00" step="0.01">
+        </div>
+        
+        <div class="input-group">
+            <label for="porcentagem">Porcentagem (%)</label>
+            <input type="number" id="porcentagem" placeholder="Ex: 15">
+        </div>
+        
+        <div class="buttons">
+            <button class="calculate-btn" onclick="calcular()">Calcular</button>
+            <button class="clear-btn" onclick="limpar()">Limpar</button>
+        </div>
+        
+        <div class="result" id="resultado">
+            <h3>Resultado do Cálculo</h3>
+            <div class="result-item">
+                <span class="result-label">Valor Original:</span>
+                <span class="result-value" id="valorOriginal">R$ 0,00</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Porcentagem:</span>
+                <span class="result-value" id="porcentagemCalc">0%</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Acréscimo:</span>
+                <span class="result-value" id="acrescimo">R$ 0,00</span>
+            </div>
+            <div class="result-item" style="border-bottom: none;">
+                <span class="result-label">Valor Final:</span>
+                <span class="result-value final-value" id="valorFinal">R$ 0,00</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calcular() {
+            // Obter valores dos inputs
+            const valorProduto = parseFloat(document.getElementById('valorProduto').value);
+            const porcentagem = parseFloat(document.getElementById('porcentagem').value);
+            
+            // Validar entradas
+            if (isNaN(valorProduto) || isNaN(porcentagem)) {
+                alert("Por favor, insira valores válidos nos dois campos!");
+                return;
+            }
+            
+            // Calcular
+            const acrescimo = valorProduto * porcentagem / 100;
+            const valorFinal = valorProduto + acrescimo;
+            
+            // Formatar valores para exibição
+            const formatarMoeda = (valor) => {
+                return 'R$ ' + valor.toFixed(2).replace('.', ',');
+            };
+            
+            // Exibir resultados
+            document.getElementById('valorOriginal').textContent = formatarMoeda(valorProduto);
+            document.getElementById('porcentagemCalc').textContent = porcentagem + '%';
+            document.getElementById('acrescimo').textContent = formatarMoeda(acrescimo);
+            document.getElementById('valorFinal').textContent = formatarMoeda(valorFinal);
+            
+            // Mostrar a seção de resultados
+            document.getElementById('resultado').style.display = 'block';
+        }
+        
+        function limpar() {
+            // Limpar inputs
+            document.getElementById('valorProduto').value = '';
+            document.getElementById('porcentagem').value = '';
+            
+            // Esconder resultados
+            document.getElementById('resultado').style.display = 'none';
+            
+            // Focar no primeiro campo
+            document.getElementById('valorProduto').focus();
+        }
+        
+        // Permitir calcular pressionando Enter em qualquer campo
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        calcular();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
